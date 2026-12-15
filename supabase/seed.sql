@@ -1,0 +1,5 @@
+-- Seed local (db reset).
+-- Los datos iniciales de catálogos (tamaños de cauchos y rines) ya se cargan
+-- mediante la migración supabase/migrations/0004_seed.sql, por lo que este
+-- archivo queda intencionalmente vacío. Agrega aquí datos de prueba si los
+-- necesitas solo en desarrollo local.
