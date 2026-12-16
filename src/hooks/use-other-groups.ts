@@ -101,8 +101,8 @@ export function useOtherGroups() {
         });
       }
 
-      const result = Array.from(groupsById.values()).sort(
-        (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+      const result = Array.from(groupsById.values()).sort((a, b) =>
+        a.name.localeCompare(b.name, "es", { sensitivity: "base" }),
       );
       for (const group of result) {
         group.items.sort(
