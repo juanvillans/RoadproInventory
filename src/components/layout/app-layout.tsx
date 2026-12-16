@@ -48,11 +48,13 @@ export default function AppLayout() {
       <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link to="/" className="flex items-center gap-2">
-            <img
-              src="/logo.png"
-              alt="InventoryRoadPro"
-              className="size-9 rounded-md object-contain"
-            />
+            <span className="flex h-9 items-center rounded-md bg-black px-2">
+              <img
+                src="/logo.png"
+                alt="InventoryRoadPro"
+                className="h-6 w-auto object-contain"
+              />
+            </span>
             <span className="hidden font-semibold sm:inline">InventoryRoadPro</span>
           </Link>
 

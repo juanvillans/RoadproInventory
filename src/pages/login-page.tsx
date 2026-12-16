@@ -62,11 +62,13 @@ export default function LoginPage() {
     <div className="flex min-h-svh flex-col items-center justify-center bg-white px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <img
-            src="/logo.png"
-            alt="InventoryRoadPro"
-            className="size-20 rounded-2xl object-contain"
-          />
+          <div className="flex items-center justify-center rounded-2xl bg-black px-5 py-4">
+            <img
+              src="/logo.png"
+              alt="InventoryRoadPro"
+              className="h-12 w-auto object-contain"
+            />
+          </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight">
               InventoryRoadPro
