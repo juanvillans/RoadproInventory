@@ -97,6 +97,73 @@ export type Database = {
         }
         Relationships: []
       }
+      other_details: {
+        Row: {
+          group_id: string
+          item_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          item_id: string
+        }
+        Update: {
+          group_id?: string
+          item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "other_details_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "other_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "other_details_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "item_stock"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "other_details_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "other_details_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "low_stock_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      other_groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -440,6 +507,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      create_other_unit: {
+        Args: {
+          p_group_id: string
+          p_initial_quantity?: number
+          p_name: string
+          p_photo_path?: string
+          p_price?: number
+        }
+        Returns: string
+      }
       create_rim: {
         Args: {
           p_brand?: string
@@ -518,7 +595,7 @@ export type Database = {
       }
     }
     Enums: {
-      item_category: "caucho" | "rin"
+      item_category: "caucho" | "rin" | "otro"
       item_condition: "nuevo" | "usado"
       movement_type: "entrada" | "salida"
       rim_material: "hierro" | "aluminio"
@@ -655,7 +732,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      item_category: ["caucho", "rin"],
+      item_category: ["caucho", "rin", "otro"],
       item_condition: ["nuevo", "usado"],
       movement_type: ["entrada", "salida"],
       rim_material: ["hierro", "aluminio"],

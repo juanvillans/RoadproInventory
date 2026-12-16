@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ImageOff, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { CONFIRM_BUTTON_CLASS } from "@/lib/ui";
 import type { InventoryItemSummary } from "@/hooks/use-inventory-summary";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -144,6 +145,7 @@ export function SalidaModal({ item, open, onOpenChange }: SalidaModalProps) {
     onSuccess: () => {
       toast.success("Salida registrada");
       void queryClient.invalidateQueries({ queryKey: ["inventory-summary"] });
+      void queryClient.invalidateQueries({ queryKey: ["other-groups"] });
       void queryClient.invalidateQueries({
         queryKey: ["item-units", item?.id],
       });
@@ -180,18 +182,24 @@ export function SalidaModal({ item, open, onOpenChange }: SalidaModalProps) {
       : null;
 
   const itemLabel = item
-    ? [
-        item.sizeLabel,
-        categoryLabel,
-        item.condition === "nuevo" ? "Nuevo" : "Usado",
-        item.brand || "Sin marca",
-      ]
-        .filter(Boolean)
-        .join(" · ")
+    ? item.category === "otro"
+      ? [item.sizeLabel, item.brand || "Sin texto"].join(" · ")
+      : [
+          item.sizeLabel,
+          categoryLabel,
+          item.condition === "nuevo" ? "Nuevo" : "Usado",
+          item.brand || "Sin marca",
+        ]
+          .filter(Boolean)
+          .join(" · ")
     : "";
 
   const title =
-    item?.category === "rin" ? "Salida de rin" : "Salida de caucho";
+    item?.category === "rin"
+      ? "Salida de rin"
+      : item?.category === "otro"
+        ? "Salida de unidad"
+        : "Salida de caucho";
 
   const units = unitsQuery.data ?? [];
   const canSubmit = item
@@ -335,6 +343,7 @@ export function SalidaModal({ item, open, onOpenChange }: SalidaModalProps) {
             </Button>
             <Button
               type="submit"
+              className={CONFIRM_BUTTON_CLASS}
               disabled={!canSubmit || mutation.isPending}
             >
               {mutation.isPending ? (

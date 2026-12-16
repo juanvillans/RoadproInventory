@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { uploadItemPhoto } from "@/lib/storage";
+import { CONFIRM_BUTTON_CLASS } from "@/lib/ui";
 import type { InventoryItemSummary } from "@/hooks/use-inventory-summary";
 import type { Json } from "@/types/db";
 import { MultiPhotoInput } from "@/components/multi-photo-input";
@@ -60,14 +61,16 @@ export function EntryModal({ item, open, onOpenChange }: EntryModalProps) {
       : null;
 
   const itemLabel = item
-    ? [
-        item.sizeLabel,
-        categoryLabel,
-        item.brand || "Sin marca",
-        item.condition === "nuevo" ? "Nuevo" : "Usado",
-      ]
-        .filter(Boolean)
-        .join(" · ")
+    ? item.category === "otro"
+      ? [item.sizeLabel, item.brand || "Sin texto"].join(" · ")
+      : [
+          item.sizeLabel,
+          categoryLabel,
+          item.brand || "Sin marca",
+          item.condition === "nuevo" ? "Nuevo" : "Usado",
+        ]
+          .filter(Boolean)
+          .join(" · ")
     : "";
 
   const parsedQuantity = Number.parseInt(quantity, 10);
@@ -115,6 +118,7 @@ export function EntryModal({ item, open, onOpenChange }: EntryModalProps) {
     onSuccess: () => {
       toast.success("Entrada registrada");
       void queryClient.invalidateQueries({ queryKey: ["inventory-summary"] });
+      void queryClient.invalidateQueries({ queryKey: ["other-groups"] });
       onOpenChange(false);
     },
     onError: (mutationError: Error) => {
@@ -203,7 +207,11 @@ export function EntryModal({ item, open, onOpenChange }: EntryModalProps) {
             >
               Cancelar
             </Button>
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button
+              type="submit"
+              className={CONFIRM_BUTTON_CLASS}
+              disabled={mutation.isPending}
+            >
               {mutation.isPending ? <Loader2 className="animate-spin" /> : null}
               Registrar entrada
             </Button>

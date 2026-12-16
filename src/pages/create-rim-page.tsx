@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { uploadItemPhoto } from "@/lib/storage";
+import { CONFIRM_BUTTON_CLASS } from "@/lib/ui";
 import { useRimSizes } from "@/hooks/use-rim-sizes";
 import type { Json } from "@/types/db";
 import { MultiPhotoInput } from "@/components/multi-photo-input";
@@ -378,7 +379,11 @@ export default function CreateRimPage() {
             />
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" size="lg" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                className={CONFIRM_BUTTON_CLASS}
+                disabled={isSubmitting}
+              >
                 {isSubmitting ? <Loader2 className="animate-spin" /> : null}
                 Crear rin
               </Button>

@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AlertCircle, Loader2, LogIn } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { CONFIRM_BUTTON_CLASS } from "@/lib/ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -128,8 +129,7 @@ export default function LoginPage() {
 
               <Button
                 type="submit"
-                size="lg"
-                className="w-full"
+                className={`${CONFIRM_BUTTON_CLASS} w-full`}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (

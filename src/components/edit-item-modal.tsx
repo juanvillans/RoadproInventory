@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ImageOff, Loader2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { uploadItemPhoto } from "@/lib/storage";
+import { CONFIRM_BUTTON_CLASS } from "@/lib/ui";
 import type { InventoryItemSummary } from "@/hooks/use-inventory-summary";
 import { MultiPhotoInput } from "@/components/multi-photo-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -124,7 +125,11 @@ export function EditItemModal({ item, open, onOpenChange }: EditItemModalProps) 
     mutationFn: async () => {
       if (!item) throw new Error("Elemento no disponible");
 
-      if (
+      if (item.category === "otro") {
+        if (!PRICE_PATTERN.test(price)) {
+          throw new Error("Precio inválido (ej. 120.50)");
+        }
+      } else if (
         !PRICE_PATTERN.test(costPrice) ||
         !PRICE_PATTERN.test(price) ||
         !PRICE_PATTERN.test(maxDiscount)
@@ -144,16 +149,27 @@ export function EditItemModal({ item, open, onOpenChange }: EditItemModalProps) 
       );
       const finalPaths = [...keptPaths, ...newPaths];
 
+      const updatePayload: {
+        brand: string | null;
+        price: number;
+        cost_price?: number;
+        max_discount?: number;
+        photo_path: string | null;
+        photo_paths: string[];
+      } = {
+        brand: brand.trim() || null,
+        price: Number(price),
+        photo_path: finalPaths[0] ?? null,
+        photo_paths: finalPaths,
+      };
+      if (item.category !== "otro") {
+        updatePayload.cost_price = Number(costPrice);
+        updatePayload.max_discount = Number(maxDiscount);
+      }
+
       const { error: updateError } = await supabase
         .from("items")
-        .update({
-          brand: brand.trim() || null,
-          price: Number(price),
-          cost_price: Number(costPrice),
-          max_discount: Number(maxDiscount),
-          photo_path: finalPaths[0] ?? null,
-          photo_paths: finalPaths,
-        })
+        .update(updatePayload)
         .eq("id", item.id);
       if (updateError) throw updateError;
 
@@ -172,6 +188,7 @@ export function EditItemModal({ item, open, onOpenChange }: EditItemModalProps) 
     onSuccess: () => {
       toast.success("Registro actualizado");
       void queryClient.invalidateQueries({ queryKey: ["inventory-summary"] });
+      void queryClient.invalidateQueries({ queryKey: ["other-groups"] });
       onOpenChange(false);
     },
     onError: (mutationError: Error) => {
@@ -197,18 +214,27 @@ export function EditItemModal({ item, open, onOpenChange }: EditItemModalProps) 
       ? MATERIAL_LABELS[item.material]
       : null;
 
+  const isOtherItem = item?.category === "otro";
+
   const itemLabel = item
-    ? [
-        item.sizeLabel,
-        categoryLabel,
-        item.condition === "nuevo" ? "Nuevo" : "Usado",
-        item.brand || "Sin marca",
-      ]
-        .filter(Boolean)
-        .join(" · ")
+    ? item.category === "otro"
+      ? [item.sizeLabel, item.brand || "Sin texto"].join(" · ")
+      : [
+          item.sizeLabel,
+          categoryLabel,
+          item.condition === "nuevo" ? "Nuevo" : "Usado",
+          item.brand || "Sin marca",
+        ]
+          .filter(Boolean)
+          .join(" · ")
     : "";
 
-  const title = item?.category === "rin" ? "Editar rin" : "Editar caucho";
+  const title =
+    item?.category === "rin"
+      ? "Editar rin"
+      : item?.category === "otro"
+        ? "Editar unidad"
+        : "Editar caucho";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -235,30 +261,36 @@ export function EditItemModal({ item, open, onOpenChange }: EditItemModalProps) 
             ) : null}
 
             <div className="space-y-2">
-              <Label htmlFor="edit-brand">Marca</Label>
+              <Label htmlFor="edit-brand">
+                {isOtherItem ? "Texto" : "Marca"}
+              </Label>
               <Input
                 id="edit-brand"
                 value={brand}
                 onChange={(event) => setBrand(event.target.value)}
-                placeholder="Sin marca"
+                placeholder={isOtherItem ? "Texto de la unidad" : "Sin marca"}
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
+              {!isOtherItem ? (
+                <div className="space-y-2">
+                  <Label htmlFor="edit-cost">Precio costo (USD)</Label>
+                  <Input
+                    id="edit-cost"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    inputMode="decimal"
+                    value={costPrice}
+                    onChange={(event) => setCostPrice(event.target.value)}
+                  />
+                </div>
+              ) : null}
               <div className="space-y-2">
-                <Label htmlFor="edit-cost">Precio costo (USD)</Label>
-                <Input
-                  id="edit-cost"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  inputMode="decimal"
-                  value={costPrice}
-                  onChange={(event) => setCostPrice(event.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-price">Precio cliente (USD)</Label>
+                <Label htmlFor="edit-price">
+                  {isOtherItem ? "Precio (USD)" : "Precio cliente (USD)"}
+                </Label>
                 <Input
                   id="edit-price"
                   type="number"
@@ -269,18 +301,20 @@ export function EditItemModal({ item, open, onOpenChange }: EditItemModalProps) 
                   onChange={(event) => setPrice(event.target.value)}
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-discount">Descuento máximo (USD)</Label>
-                <Input
-                  id="edit-discount"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  inputMode="decimal"
-                  value={maxDiscount}
-                  onChange={(event) => setMaxDiscount(event.target.value)}
-                />
-              </div>
+              {!isOtherItem ? (
+                <div className="space-y-2">
+                  <Label htmlFor="edit-discount">Descuento máximo (USD)</Label>
+                  <Input
+                    id="edit-discount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    inputMode="decimal"
+                    value={maxDiscount}
+                    onChange={(event) => setMaxDiscount(event.target.value)}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -335,7 +369,11 @@ export function EditItemModal({ item, open, onOpenChange }: EditItemModalProps) 
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={saveMutation.isPending}>
+              <Button
+                type="submit"
+                className={CONFIRM_BUTTON_CLASS}
+                disabled={saveMutation.isPending}
+              >
                 {saveMutation.isPending ? (
                   <Loader2 className="animate-spin" />
                 ) : null}
