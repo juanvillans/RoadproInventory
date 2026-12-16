@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   ChevronDown,
+  Circle,
   CircleDot,
   Disc,
   ImageOff,
   Loader2,
   Minus,
+  Package,
   Pencil,
   Plus,
   Search,
@@ -485,8 +487,10 @@ export default function HomePage() {
     null,
   );
   const [sizeQuery, setSizeQuery] = useState("");
-  const [tiresOpen, setTiresOpen] = useState(true);
-  const [rimsOpen, setRimsOpen] = useState(true);
+  const [tiresOpen, setTiresOpen] = useState(false);
+  const [rimsOpen, setRimsOpen] = useState(false);
+  const [hubsOpen, setHubsOpen] = useState(false);
+  const [otrosOpen, setOtrosOpen] = useState(false);
 
   function handleOpenPhoto(target: PhotoTarget) {
     setPhoto(target);
@@ -539,16 +543,18 @@ export default function HomePage() {
               <CircleDot className="size-5 text-muted-foreground" />
               <h1 className="text-2xl font-semibold tracking-tight">Tires</h1>
             </button>
-            <div className="relative w-full max-w-xs">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={sizeQuery}
-                onChange={(event) => setSizeQuery(event.target.value)}
-                placeholder="Buscar tamaño..."
-                className="pl-8"
-                aria-label="Buscar caucho por tamaño"
-              />
-            </div>
+            {tiresOpen ? (
+              <div className="relative hidden w-full max-w-xs sm:block">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={sizeQuery}
+                  onChange={(event) => setSizeQuery(event.target.value)}
+                  placeholder="Buscar tamaño..."
+                  className="pl-8"
+                  aria-label="Buscar caucho por tamaño"
+                />
+              </div>
+            ) : null}
           </div>
           {isAdmin ? (
             <Button asChild>
@@ -559,6 +565,18 @@ export default function HomePage() {
             </Button>
           ) : null}
         </div>
+        {tiresOpen ? (
+          <div className="relative w-full sm:hidden">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={sizeQuery}
+              onChange={(event) => setSizeQuery(event.target.value)}
+              placeholder="Buscar tamaño..."
+              className="pl-8"
+              aria-label="Buscar caucho por tamaño"
+            />
+          </div>
+        ) : null}
         {tiresOpen ? (
           <TireGroups
             groups={filteredTires}
@@ -604,6 +622,48 @@ export default function HomePage() {
             onEdit={setEditItem}
             onSalida={setSalidaItem}
           />
+        ) : null}
+      </section>
+
+      <section className="space-y-4">
+        <button
+          type="button"
+          onClick={() => setHubsOpen((previous) => !previous)}
+          aria-expanded={hubsOpen}
+          className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 transition-colors hover:bg-muted/60"
+        >
+          <ChevronDown
+            className={cn(
+              "size-4 text-muted-foreground transition-transform",
+              hubsOpen && "rotate-180",
+            )}
+          />
+          <Circle className="size-5 text-muted-foreground" />
+          <h1 className="text-2xl font-semibold tracking-tight">Hubs</h1>
+        </button>
+        {hubsOpen ? (
+          <p className="px-1 text-sm text-muted-foreground">Sin registros.</p>
+        ) : null}
+      </section>
+
+      <section className="space-y-4">
+        <button
+          type="button"
+          onClick={() => setOtrosOpen((previous) => !previous)}
+          aria-expanded={otrosOpen}
+          className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 transition-colors hover:bg-muted/60"
+        >
+          <ChevronDown
+            className={cn(
+              "size-4 text-muted-foreground transition-transform",
+              otrosOpen && "rotate-180",
+            )}
+          />
+          <Package className="size-5 text-muted-foreground" />
+          <h1 className="text-2xl font-semibold tracking-tight">Otros</h1>
+        </button>
+        {otrosOpen ? (
+          <p className="px-1 text-sm text-muted-foreground">Sin registros.</p>
         ) : null}
       </section>
 
